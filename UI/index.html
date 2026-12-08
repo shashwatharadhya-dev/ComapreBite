@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompareBite — AI-Powered Restaurant Comparison</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'charcoal-canvas': '#0D0F12',
+                        'on-charcoal-canvas': '#F8FAFC',
+                        'slate-surface': '#16191F',
+                        'on-slate-surface': '#F8FAFC',
+                        'slate-elevated': '#1E222A',
+                        'on-slate-elevated': '#F8FAFC',
+                        'amber-accent': '#F59E0B',
+                        'on-amber-accent': '#0D0F12',
+                        'amber-glow': '#FFB95F',
+                        'amber-container': '#2A1700',
+                        'on-amber-container': '#FFDDB8',
+                        'cream-text': '#F8FAFC',
+                        'muted-text': '#AAABAF',
+                        'subtle-border': '#2D3037',
+                        'outline-amber': '#855300',
+                        'error-surface': '#410002',
+                        'on-error-surface': '#FFDAD6',
+                        'error-accent': '#FF897D',
+                        'error-border': '#BA1A1A',
+                        'success-surface': '#0D261C',
+                        'on-success-surface': '#A7F3D0',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '10px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '64px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Playfair"', 'sans-serif'],
+                        'headline': ['"Playfair"', 'sans-serif'],
+                        'title': ['"Alata"', 'sans-serif'],
+                        'body': ['"Alata"', 'sans-serif'],
+                        'label': ['"Alata"', 'sans-serif'],
+                        'mono': ['"Spline Sans Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.75px', fontWeight: '700' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+                        'mono-badge': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;family=Alata&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        @keyframes shimmerSlide {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .shimmer-bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.16), transparent);
+            animation: shimmerSlide 1.6s infinite;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-charcoal-canvas text-on-charcoal-canvas font-body antialiased selection:bg-amber-accent selection:text-on-amber-accent">
+    <div class="min-h-[1024px] flex flex-col bg-charcoal-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- 1. NAVIGATION BAR -->
+        <header class="sticky top-0 z-40 border-b border-subtle-border bg-charcoal-canvas/95 backdrop-blur-sm">
+            <div
+                class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-4">
+                <a href="#top"
+                    class="flex items-center gap-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent rounded-sm">
+                    <span
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-amber-container border border-outline-amber text-amber-accent shrink-0"
+                        aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M12.5 2.5C12.5 2.5 17 6.2 17 11.2C17 14.2 14.8 16.5 12 16.5C9.2 16.5 7 14.2 7 11.2C7 9.4 7.8 7.6 9 6.2C9.2 7.8 10.2 8.7 11.2 8.7C10.8 6.5 11.5 4.2 12.5 2.5Z"
+                                fill="#F59E0B"></path>
+                            <path d="M9.5 17.5V21.5M14.5 17.5V21.5M12 16.5V21.5" stroke="#FFB95F" stroke-width="1.75"
+                                stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                        <span data-design-text-token="title-lg"
+                            class="font-title text-title-lg text-cream-text tracking-tight">CompareBite</span>
+                        <span data-design-text-token="label-sm"
+                            class="hidden sm:inline font-label text-label-sm text-muted-text">Evidence-Based Restaurant
+                            Comparisons</span>
+                    </div>
+                </a>
+
+                <nav aria-label="Primary navigation" class="flex items-center gap-4">
+                    <button id="open-dataset-modal" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-muted-text hover:text-amber-accent hover:bg-slate-surface border border-transparent hover:border-subtle-border transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">About Dataset</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top" class="flex-1">
+            <!-- 2. CINEMATIC HERO SECTION & 3. SEARCH -->
+            <section class="relative overflow-hidden border-b border-subtle-border">
+                <div class="absolute inset-0 z-0">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQ2LfMUwimaQrF6xnhZnNv8T6dx_71WqwDaf2yN1V3Dvc-H3srC1a3Yfrhnc5hKHjdqirtVcK0KblwqX_ZjJ1nnYh9oRB6zGytst5v4a5s28WQfRgsDC8ww_YT0IC_WHdQFVhR6G3H1_U0c51RMB1AuXcPIxRWxhsyk3ZR7JS9OBXixp1gLpuriIkoaEKvHAzP8aS60Xod1fOoZkfhvmWGwwBsbrASam0oSBF60_mkBxhbbjiCmHG8iDn5Z7A"
+                        alt="Atmospheric South Indian dining spread with filter coffee and crispy dosa"
+                        class="w-full h-full object-cover object-center opacity-55">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-b from-charcoal-canvas/85 via-charcoal-canvas/75 to-charcoal-canvas">
+                    </div>
+                </div>
+
+                <div
+                    class="relative z-10 max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-14 md:py-20 flex flex-col items-center text-center gap-8">
+                    <div class="max-w-3xl flex flex-col items-center gap-4">
+                        <h1 data-design-text-token="display-lg"
+                            class="font-display text-display-lg-mobile md:text-display-lg text-cream-text text-balance">
+                            Every restaurant has a story. Compare before you choose.
+                        </h1>
+                        <p data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-muted-text max-w-2xl text-pretty">
+                            CompareBite analyzes real customer reviews from the Zomato dataset across Food Quality,
+                            Service, Ambience, and Value for Money—grounded strictly in retrieved evidence.
+                        </p>
+                    </div>
+
+                    <!-- 3. RESTAURANT COMPARISON SEARCH -->
+                    <div class="w-full max-w-3xl flex flex-col gap-4">
+                        <!-- COMPONENT: searchbar-standard -->
+                        <form id="comparison-search-form" data-component-id="searchbar-standard"
+                            data-component-type="searchbar" data-component-variant="standard" role="search"
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-2 rounded-lg bg-slate-surface/95 border border-subtle-border focus-within:border-amber-accent transition-colors duration-state-change shadow-lg">
+                            <div class="flex items-center flex-1 gap-3 pl-3">
+                                <span class="material-symbols-outlined text-title-lg text-amber-accent shrink-0"
+                                    aria-hidden="true">search</span>
+                                <input id="comparison-query-input" type="search" aria-label="Compare restaurants"
+                                    value="Compare Mane Thindi and Bengaluru Coffee House for breakfast."
+                                    placeholder="Compare Mane Thindi and Bengaluru Coffee House for breakfast..."
+                                    class="w-full bg-transparent border-0 text-cream-text placeholder-muted-text font-body text-body-md focus:ring-0 p-2">
+                            </div>
+                            <button type="submit" data-component-id="button-primary" data-component-type="button"
+                                data-component-variant="primary"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-amber-accent text-on-amber-accent font-label hover:bg-amber-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-accent transition-colors duration-state-change ease-state-change shadow-[0_0_24px_rgba(245,158,11,0.32)] whitespace-nowrap">
+                                <span data-design-text-token="label-lg" class="font-label text-label-lg">Compare
+                                    Restaurants</span>
+                            </button>
+                        </form>
+
+                        <!-- Clickable Example Prompt Pills -->
+                        <div class="flex flex-wrap items-center justify-center gap-2.5"
+                            aria-label="Example comparison prompts">
+                            <!-- COMPONENT: chip-action -->
+                            <button data-component-id="chip-action" data-component-type="chip"
+                                data-component-variant="action" type="button"
+                                data-prompt="Compare Mane Thindi and Bengaluru Coffee House for breakfast."
+                                class="prompt-pill inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[50px] sm:min-h-0 rounded-full bg-slate-surface/90 text-cream-text border border-subtle-border hover:border-amber-accent hover:text-amber-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent transition-colors duration-state-change ease-state-change font-label">
+                                <span data-design-text-token="label-sm" class="font-label text-label-sm">Compare Mane
+                                    Thindi and Bengaluru Coffee House for breakfast.</span>
+                            </button>
+
+                            <button data-component-id="chip-action" data-component-type="chip"
+                                data-component-variant="action" type="button"
+                                data-prompt="Which restaurant offers better value for money?"
+                                class="prompt-pill inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[50px] sm:min-h-0 rounded-full bg-slate-surface/90 text-cream-text border border-subtle-border hover:border-amber-accent hover:text-amber-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent transition-colors duration-state-change ease-state-change font-label">
+                                <span data-design-text-token="label-sm" class="font-label text-label-sm">Which
+                                    restaurant offers better value for money?</span>
+                            </button>
+
+                            <button data-component-id="chip-action" data-component-type="chip"
+                                data-component-variant="action" type="button"
+                                data-prompt="Compare their food quality and customer service."
+                                class="prompt-pill inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[50px] sm:min-h-0 rounded-full bg-slate-surface/90 text-cream-text border border-subtle-border hover:border-amber-accent hover:text-amber-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent transition-colors duration-state-change ease-state-change font-label">
+                                <span data-design-text-token="label-sm" class="font-label text-label-sm">Compare their
+                                    food quality and customer service.</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UI STATE PREVIEW SWITCHER (Inspect all required states cleanly) -->
+            <section aria-label="UI state preview controls" class="border-b border-subtle-border bg-slate-surface/50">
+                <div
+                    class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-md text-amber-accent"
+                            aria-hidden="true">tune</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text">Preview
+                            UI State:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Comparison UI states">
+                        <button type="button" role="tab" aria-selected="true" data-state-btn="result"
+                            class="state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-amber-accent text-on-amber-accent transition-colors duration-state-change">
+                            Comparison Result
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-state-btn="loading"
+                            class="state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-slate-elevated text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">
+                            Loading
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-state-btn="ambiguous"
+                            class="state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-slate-elevated text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">
+                            Ambiguous Name
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-state-btn="insufficient"
+                            class="state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-slate-elevated text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">
+                            Insufficient Evidence (&lt; 5)
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-state-btn="error"
+                            class="state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-slate-elevated text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">
+                            API / Guardrail Error
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAIN CONTENT CONTAINER -->
+            <div class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-10 md:py-12 flex flex-col gap-12">
+
+                <!-- 8A. LOADING STATE -->
+                <section id="state-loading" class="hidden flex flex-col gap-6" aria-live="polite">
+                    <div class="flex items-center gap-3 p-4 rounded-lg bg-slate-surface border border-outline-amber">
+                        <span class="material-symbols-outlined text-title-lg text-amber-accent animate-spin"
+                            aria-hidden="true">progress_activity</span>
+                        <span data-design-text-token="title-md"
+                            class="font-title text-title-md text-cream-text">Retrieving customer reviews &amp;
+                            analyzing...</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div
+                            class="relative overflow-hidden rounded-lg bg-slate-surface border border-subtle-border p-6 h-56 shimmer-bar">
+                            <div class="h-6 w-48 bg-slate-elevated rounded-sm mb-3"></div>
+                            <div class="h-4 w-36 bg-slate-elevated rounded-sm mb-6"></div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="h-14 bg-slate-elevated rounded-md"></div>
+                                <div class="h-14 bg-slate-elevated rounded-md"></div>
+                            </div>
+                        </div>
+                        <div
+                            class="relative overflow-hidden rounded-lg bg-slate-surface border border-subtle-border p-6 h-56 shimmer-bar">
+                            <div class="h-6 w-56 bg-slate-elevated rounded-sm mb-3"></div>
+                            <div class="h-4 w-40 bg-slate-elevated rounded-sm mb-6"></div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="h-14 bg-slate-elevated rounded-md"></div>
+                                <div class="h-14 bg-slate-elevated rounded-md"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8B. AMBIGUOUS RESTAURANT NAME / NOT FOUND STATE -->
+                <section id="state-ambiguous" class="hidden flex flex-col gap-6" aria-live="polite">
+                    <!-- COMPONENT: banner-warning -->
+                    <div role="region" aria-label="Ambiguous restaurant name notice" data-component-id="banner-warning"
+                        data-component-type="banner" data-component-variant="warning"
+                        class="flex items-start gap-3 p-4 rounded-md bg-amber-container text-on-amber-container border border-amber-accent">
+                        <span class="material-symbols-outlined text-title-lg text-amber-accent shrink-0"
+                            aria-hidden="true">location_on</span>
+                        <div class="flex flex-col gap-1">
+                            <h2 data-design-text-token="title-md"
+                                class="font-title text-title-md text-on-amber-container">Multiple locations found for
+                                &#34;Bengaluru Coffee House&#34;</h2>
+                            <p data-design-text-token="body-md" class="font-body text-body-md text-on-amber-container">
+                                Select the exact location from the Zomato dataset to run an accurate side-by-side
+                                comparison.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- COMPONENT: card-interactive-2 -->
+                        <div role="button" tabindex="0" data-component-id="card-interactive-2"
+                            data-component-type="card" data-component-variant="interactive"
+                            class="disambiguate-option bg-slate-surface text-on-slate-surface border border-subtle-border hover:border-amber-accent rounded-lg p-5 flex flex-col gap-2 cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent">
+                            <header class="flex items-center justify-between gap-2">
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-cream-text">
+                                    Bengaluru Coffee House — Basavanagudi</h3>
+                                <span class="material-symbols-outlined text-title-md text-amber-accent"
+                                    aria-hidden="true">arrow_forward</span>
+                            </header>
+                            <div>
+                                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">South
+                                    Indian, Cafe • Quick Bites • 412 votes • 11 usable reviews</p>
+                            </div>
+                        </div>
+
+                        <div role="button" tabindex="0" data-component-id="card-interactive-2"
+                            data-component-type="card" data-component-variant="interactive"
+                            class="disambiguate-option bg-slate-surface text-on-slate-surface border border-subtle-border hover:border-amber-accent rounded-lg p-5 flex flex-col gap-2 cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-accent">
+                            <header class="flex items-center justify-between gap-2">
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-cream-text">
+                                    Bengaluru Coffee House — Jayanagar</h3>
+                                <span class="material-symbols-outlined text-title-md text-amber-accent"
+                                    aria-hidden="true">arrow_forward</span>
+                            </header>
+                            <div>
+                                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">South
+                                    Indian, Beverages • Cafe • 148 votes • 3 usable reviews</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8C. API OR GUARDRAIL ERROR STATE -->
+                <section id="state-error" class="hidden flex flex-col gap-6" aria-live="assertive">
+                    <!-- COMPONENT: banner-error -->
+                    <div role="region" aria-label="API or guardrail error banner" data-component-id="banner-error"
+                        data-component-type="banner" data-component-variant="error"
+                        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-md bg-error-surface text-on-error-surface border border-error-border">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-title-lg text-error-accent shrink-0"
+                                aria-hidden="true">error</span>
+                            <div class="flex flex-col gap-1">
+                                <h2 data-design-text-token="title-md"
+                                    class="font-title text-title-md text-on-error-surface">Comparison Guardrail
+                                    Triggered</h2>
+                                <p data-design-text-token="body-md"
+                                    class="font-body text-body-md text-on-error-surface">
+                                    The requested restaurant could not be verified in the supplied Zomato dataset, or
+                                    the upstream analysis service timed out. No synthetic reviews were generated.
+                                </p>
+                            </div>
+                        </div>
+                        <button type="button" id="retry-comparison-btn"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-slate-surface text-cream-text border border-error-border hover:border-amber-accent transition-colors duration-state-change shrink-0">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+                            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset
+                                Comparison</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- DEFAULT & INSUFFICIENT EVIDENCE COMPARISON RESULTS -->
+                <div id="state-comparison-wrapper" class="flex flex-col gap-12">
+
+                    <!-- INSUFFICIENT REVIEW EVIDENCE WARNING BANNER (< 5 USABLE REVIEWS) -->
+                    <div id="insufficient-evidence-banner" role="region"
+                        aria-label="Insufficient review evidence warning" data-component-id="banner-warning"
+                        data-component-type="banner" data-component-variant="warning"
+                        class="hidden flex items-start gap-3 p-4 rounded-md bg-amber-container text-on-amber-container border border-amber-accent">
+                        <span class="material-symbols-outlined text-title-lg text-amber-accent shrink-0"
+                            aria-hidden="true">warning</span>
+                        <div class="flex flex-col gap-1">
+                            <h2 data-design-text-token="title-md"
+                                class="font-title text-title-md text-on-amber-container">Insufficient Review Evidence
+                            </h2>
+                            <p data-design-text-token="body-md" class="font-body text-body-md text-on-amber-container">
+                                Insufficient review evidence (&lt; 5 usable reviews) — a winner cannot be declared.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 4. SIDE-BY-SIDE RESTAURANT CARDS -->
+                    <section aria-labelledby="section-restaurants-heading" class="flex flex-col gap-6">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                            <div>
+                                <h2 id="section-restaurants-heading" data-design-text-token="headline-lg"
+                                    class="font-headline text-headline-lg-mobile md:text-headline-lg text-cream-text text-balance">
+                                    Restaurant Profiles
+                                </h2>
+                                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+                                    Verified backend metadata from the Zomato Bengaluru dataset.
+                                </p>
+                            </div>
+                            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text">2
+                                restaurants matched</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                            <!-- Restaurant A Card -->
+                            <!-- COMPONENT: card-elevated -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface text-on-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-6">
+                                <div class="flex flex-col gap-4">
+                                    <header class="flex items-start justify-between gap-4">
+                                        <div class="flex flex-col gap-1">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent">Restaurant A</span>
+                                            <h3 data-design-text-token="headline-md"
+                                                class="font-headline text-headline-md text-cream-text">Mane Thindi</h3>
+                                            <p data-design-text-token="body-md"
+                                                class="font-body text-body-md text-muted-text flex items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-title-md text-muted-text"
+                                                    aria-hidden="true">location_on</span>
+                                                <span>Jayanagar, Bengaluru</span>
+                                            </p>
+                                        </div>
+                                        <div class="flex flex-col items-end gap-1 shrink-0">
+                                            <span data-design-text-token="mono-badge"
+                                                class="font-mono text-mono-badge px-3 py-1.5 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border tabular-nums">
+                                                4.3 / 5
+                                            </span>
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text tabular-nums">486
+                                                votes</span>
+                                        </div>
+                                    </header>
+
+                                    <div
+                                        class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-subtle-border">
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Cuisines</span>
+                                            <span data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text">South Indian,
+                                                Breakfast</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Restaurant Type</span>
+                                            <span data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text">Quick Bites</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Approx. Cost for
+                                                Two</span>
+                                            <span data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text tabular-nums">₹250</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Usable Reviews
+                                                Count</span>
+                                            <span id="rest-a-review-count" data-design-text-token="body-md"
+                                                class="font-body text-body-md text-amber-accent tabular-nums">14 usable
+                                                reviews</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Restaurant B Card -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface text-on-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-6">
+                                <div class="flex flex-col gap-4">
+                                    <header class="flex items-start justify-between gap-4">
+                                        <div class="flex flex-col gap-1">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent">Restaurant B</span>
+                                            <h3 data-design-text-token="headline-md"
+                                                class="font-headline text-headline-md text-cream-text">Bengaluru Coffee
+                                                House</h3>
+                                            <p data-design-text-token="body-md"
+                                                class="font-body text-body-md text-muted-text flex items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-title-md text-muted-text"
+                                                    aria-hidden="true">location_on</span>
+                                                <span>Basavanagudi, Bengaluru</span>
+                                            </p>
+                                        </div>
+                                        <div class="flex flex-col items-end gap-1 shrink-0">
+                                            <span id="rest-b-rating" data-design-text-token="mono-badge"
+                                                class="font-mono text-mono-badge px-3 py-1.5 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border tabular-nums">
+                                                4.1 / 5
+                                            </span>
+                                            <span id="rest-b-votes" data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text tabular-nums">412
+                                                votes</span>
+                                        </div>
+                                    </header>
+
+                                    <div
+                                        class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-subtle-border">
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Cuisines</span>
+                                            <span data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text">South Indian,
+                                                Beverages</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Restaurant Type</span>
+                                            <span data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text">Cafe, Quick Bites</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Approx. Cost for
+                                                Two</span>
+                                            <span id="rest-b-cost" data-design-text-token="body-md"
+                                                class="font-body text-body-md text-cream-text tabular-nums">₹300</span>
+                                        </div>
+                                        <div class="flex flex-col gap-0.5">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-muted-text">Usable Reviews
+                                                Count</span>
+                                            <span id="rest-b-review-count" data-design-text-token="body-md"
+                                                class="font-body text-body-md text-amber-accent tabular-nums">11 usable
+                                                reviews</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Per-card amber warning when usable_review_count < 5 -->
+                                <div id="rest-b-low-evidence-warning"
+                                    class="hidden flex items-start gap-2.5 p-3 rounded-md bg-amber-container text-on-amber-container border border-amber-accent">
+                                    <span class="material-symbols-outlined text-title-md text-amber-accent shrink-0"
+                                        aria-hidden="true">warning</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-on-amber-container">
+                                        Insufficient review evidence (&lt; 5 usable reviews) — a winner cannot be
+                                        declared.
+                                    </span>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- 5. FOUR COMPARISON CATEGORIES (2x2 GRID) -->
+                    <section aria-labelledby="section-categories-heading" class="flex flex-col gap-6">
+                        <div>
+                            <h2 id="section-categories-heading" data-design-text-token="headline-lg"
+                                class="font-headline text-headline-lg-mobile md:text-headline-lg text-cream-text text-balance">
+                                Aspect-by-Aspect Comparison
+                            </h2>
+                            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+                                Evidence summaries synthesized strictly from retrieved customer reviews.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                            <!-- Category 1: Food Quality -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col gap-4">
+                                <header class="flex items-center gap-3 pb-3 border-b border-subtle-border">
+                                    <span
+                                        class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border"
+                                        aria-hidden="true">
+                                        <span class="material-symbols-outlined text-title-lg">restaurant</span>
+                                    </span>
+                                    <h3 data-design-text-token="title-lg"
+                                        class="font-title text-title-lg text-cream-text">Food Quality</h3>
+                                </header>
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-amber-accent">Mane Thindi</span>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Frequently praised for crisp masala dosa, hot kesari bath, and fresh coconut
+                                            chutney served consistently during morning hours.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-muted-text">Bengaluru Coffee
+                                            House</span>
+                                        <p id="cat-food-b" data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Recognized for strong brass filter coffee and soft idli-vada, though a few
+                                            diners noted uneven sambar seasoning on weekends.
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Category 2: Service -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col gap-4">
+                                <header class="flex items-center gap-3 pb-3 border-b border-subtle-border">
+                                    <span
+                                        class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border"
+                                        aria-hidden="true">
+                                        <span class="material-symbols-outlined text-title-lg">support_agent</span>
+                                    </span>
+                                    <h3 data-design-text-token="title-lg"
+                                        class="font-title text-title-lg text-cream-text">Service</h3>
+                                </header>
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-amber-accent">Mane Thindi</span>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Self-service counter moves rapidly even during 8:30 AM rush; token
+                                            fulfillment averages under five minutes.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-muted-text">Bengaluru Coffee
+                                            House</span>
+                                        <p id="cat-service-b" data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Courteous table staff, but reviews mention slower coffee refills and order
+                                            delays during peak Sunday breakfast.
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Category 3: Ambience -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col gap-4">
+                                <header class="flex items-center gap-3 pb-3 border-b border-subtle-border">
+                                    <span
+                                        class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border"
+                                        aria-hidden="true">
+                                        <span class="material-symbols-outlined text-title-lg">deck</span>
+                                    </span>
+                                    <h3 data-design-text-token="title-lg"
+                                        class="font-title text-title-lg text-cream-text">Ambience</h3>
+                                </header>
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-amber-accent">Mane Thindi</span>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Clean standing-table darshini setup; bright and hygienic, though limited
+                                            seating makes it less suited for long sit-down meals.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-muted-text">Bengaluru Coffee
+                                            House</span>
+                                        <p id="cat-ambience-b" data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Classic wood-paneled seating with a calmer, nostalgic cafe atmosphere ideal
+                                            for unhurried morning conversations.
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Category 4: Value for Money -->
+                            <article data-component-id="card-elevated" data-component-type="card"
+                                data-component-variant="elevated"
+                                class="h-full bg-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col gap-4">
+                                <header class="flex items-center gap-3 pb-3 border-b border-subtle-border">
+                                    <span
+                                        class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-slate-elevated text-amber-accent border border-subtle-border"
+                                        aria-hidden="true">
+                                        <span class="material-symbols-outlined text-title-lg">payments</span>
+                                    </span>
+                                    <h3 data-design-text-token="title-lg"
+                                        class="font-title text-title-lg text-cream-text">Value for Money</h3>
+                                </header>
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-amber-accent">Mane Thindi</span>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Generous portion sizes at ₹250 for two; reviewers repeatedly call out its
+                                            affordability for daily breakfast.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-muted-text">Bengaluru Coffee
+                                            House</span>
+                                        <p id="cat-value-b" data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Slightly higher pricing (₹300 for two), viewed as fair for sit-down comfort
+                                            and filter coffee quality.
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- 6. CUSTOMER REVIEW EVIDENCE ("What Customers Actually Said") -->
+                    <section aria-labelledby="section-reviews-heading" class="flex flex-col gap-6">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div>
+                                <h2 id="section-reviews-heading" data-design-text-token="headline-lg"
+                                    class="font-headline text-headline-lg-mobile md:text-headline-lg text-cream-text text-balance">
+                                    What Customers Actually Said
+                                </h2>
+                                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+                                    Verbatim customer review excerpts retrieved directly from the Zomato dataset—never
+                                    paraphrased.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2" aria-label="Filter reviews by aspect">
+                                <button type="button" data-aspect-filter="All"
+                                    class="aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-amber-accent text-on-amber-accent transition-colors duration-state-change">All</button>
+                                <button type="button" data-aspect-filter="Food"
+                                    class="aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-slate-surface text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">Food</button>
+                                <button type="button" data-aspect-filter="Service"
+                                    class="aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-slate-surface text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">Service</button>
+                                <button type="button" data-aspect-filter="Ambience"
+                                    class="aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-slate-surface text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">Ambience</button>
+                                <button type="button" data-aspect-filter="Value"
+                                    class="aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-slate-surface text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change">Value</button>
+                            </div>
+                        </div>
+
+                        <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                            <!-- Review Card 1 -->
+                            <article data-aspect="Food"
+                                class="review-card h-full bg-slate-elevated border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span data-design-text-token="title-md"
+                                            class="font-title text-title-md text-cream-text">Mane Thindi</span>
+                                        <div class="flex items-center gap-2">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-amber-container text-on-amber-container border border-outline-amber">Food</span>
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent tabular-nums">Rated
+                                                4.5</span>
+                                        </div>
+                                    </div>
+                                    <blockquote data-design-text-token="body-md"
+                                        class="font-body text-body-md text-cream-text text-pretty">
+                                        &#34;The ghee masala dosa comes out piping hot with a crisp outer layer, and the
+                                        coconut chutney tastes freshly ground every morning.&#34;
+                                    </blockquote>
+                                </div>
+                                <footer
+                                    class="pt-3 border-t border-subtle-border flex items-center justify-between gap-2">
+                                    <span data-design-text-token="mono-badge"
+                                        class="font-mono text-mono-badge px-2 py-0.5 rounded-sm bg-charcoal-canvas text-muted-text border border-subtle-border">rest_00001_rev_001</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted-text">Verified dataset excerpt</span>
+                                </footer>
+                            </article>
+
+                            <!-- Review Card 2 -->
+                            <article data-aspect="Service"
+                                class="review-card h-full bg-slate-elevated border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span data-design-text-token="title-md"
+                                            class="font-title text-title-md text-cream-text">Mane Thindi</span>
+                                        <div class="flex items-center gap-2">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-amber-container text-on-amber-container border border-outline-amber">Service</span>
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent tabular-nums">Rated
+                                                4.0</span>
+                                        </div>
+                                    </div>
+                                    <blockquote data-design-text-token="body-md"
+                                        class="font-body text-body-md text-cream-text text-pretty">
+                                        &#34;Even at 8:30 AM on a Saturday, the token counter is super organized and our
+                                        plates arrived in under four minutes.&#34;
+                                    </blockquote>
+                                </div>
+                                <footer
+                                    class="pt-3 border-t border-subtle-border flex items-center justify-between gap-2">
+                                    <span data-design-text-token="mono-badge"
+                                        class="font-mono text-mono-badge px-2 py-0.5 rounded-sm bg-charcoal-canvas text-muted-text border border-subtle-border">rest_00001_rev_004</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted-text">Verified dataset excerpt</span>
+                                </footer>
+                            </article>
+
+                            <!-- Review Card 3 -->
+                            <article data-aspect="Ambience"
+                                class="review-card h-full bg-slate-elevated border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span data-design-text-token="title-md"
+                                            class="font-title text-title-md text-cream-text">Bengaluru Coffee
+                                            House</span>
+                                        <div class="flex items-center gap-2">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-amber-container text-on-amber-container border border-outline-amber">Ambience</span>
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent tabular-nums">Rated
+                                                4.0</span>
+                                        </div>
+                                    </div>
+                                    <blockquote data-design-text-token="body-md"
+                                        class="font-body text-body-md text-cream-text text-pretty">
+                                        &#34;Comfortable wooden booths and old-school Bengaluru charm. Great spot if you
+                                        want to sit down and linger over filter coffee.&#34;
+                                    </blockquote>
+                                </div>
+                                <footer
+                                    class="pt-3 border-t border-subtle-border flex items-center justify-between gap-2">
+                                    <span data-design-text-token="mono-badge"
+                                        class="font-mono text-mono-badge px-2 py-0.5 rounded-sm bg-charcoal-canvas text-muted-text border border-subtle-border">rest_00042_rev_002</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted-text">Verified dataset excerpt</span>
+                                </footer>
+                            </article>
+
+                            <!-- Review Card 4 -->
+                            <article data-aspect="Value"
+                                class="review-card h-full bg-slate-elevated border border-subtle-border rounded-lg p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span data-design-text-token="title-md"
+                                            class="font-title text-title-md text-cream-text">Bengaluru Coffee
+                                            House</span>
+                                        <div class="flex items-center gap-2">
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-amber-container text-on-amber-container border border-outline-amber">Value</span>
+                                            <span data-design-text-token="label-sm"
+                                                class="font-label text-label-sm text-amber-accent tabular-nums">Rated
+                                                3.5</span>
+                                        </div>
+                                    </div>
+                                    <blockquote data-design-text-token="body-md"
+                                        class="font-body text-body-md text-cream-text text-pretty">
+                                        &#34;Filter coffee is strong and aromatic, though two plates of idli-vada and
+                                        coffee cost noticeably more than nearby darshinis.&#34;
+                                    </blockquote>
+                                </div>
+                                <footer
+                                    class="pt-3 border-t border-subtle-border flex items-center justify-between gap-2">
+                                    <span data-design-text-token="mono-badge"
+                                        class="font-mono text-mono-badge px-2 py-0.5 rounded-sm bg-charcoal-canvas text-muted-text border border-subtle-border">rest_00042_rev_007</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted-text">Verified dataset excerpt</span>
+                                </footer>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- 7. FINAL AI CONCLUSION -->
+                    <section aria-labelledby="section-conclusion-heading">
+                        <!-- COMPONENT: card-action -->
+                        <article data-component-id="card-action" data-component-type="card"
+                            data-component-variant="action"
+                            class="bg-slate-surface text-on-slate-surface border border-amber-accent rounded-lg p-6 md:p-8 flex flex-col gap-6 shadow-[0_0_32px_rgba(245,158,11,0.08)]">
+                            <header class="flex items-center gap-3">
+                                <span
+                                    class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-amber-container text-amber-accent border border-outline-amber shrink-0"
+                                    aria-hidden="true">
+                                    <span class="material-symbols-outlined text-title-lg">verified</span>
+                                </span>
+                                <div>
+                                    <h2 id="section-conclusion-heading" data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-cream-text">Final AI Conclusion</h2>
+                                    <p data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted-text">Balanced synthesis with
+                                        explicit evidence boundaries</p>
+                                </div>
+                            </header>
+
+                            <!-- Default Balanced Conclusion -->
+                            <div id="conclusion-default" class="flex flex-col gap-5">
+                                <p data-design-text-token="body-lg"
+                                    class="font-body text-body-lg text-cream-text text-pretty">
+                                    Both restaurants serve well-reviewed South Indian breakfast, but optimize for
+                                    different priorities: <strong class="text-amber-accent font-normal">Mane
+                                        Thindi</strong> leads on speed, crisp dosa consistency, and budget value, while
+                                    <strong class="text-amber-accent font-normal">Bengaluru Coffee House</strong> offers
+                                    sit-down comfort and traditional filter coffee.
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div
+                                        class="p-4 rounded-md bg-slate-elevated border border-subtle-border flex flex-col gap-2">
+                                        <h3 data-design-text-token="title-md"
+                                            class="font-title text-title-md text-amber-accent">Mane Thindi — Strengths
+                                            &amp; Weaknesses</h3>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Strengths: Fast self-service, fresh chutneys, lower cost for two (₹250).
+                                            Weakness: Standing-only darshini format with limited seating.
+                                        </p>
+                                    </div>
+                                    <div
+                                        class="p-4 rounded-md bg-slate-elevated border border-subtle-border flex flex-col gap-2">
+                                        <h3 data-design-text-token="title-md"
+                                            class="font-title text-title-md text-amber-accent">Bengaluru Coffee House —
+                                            Strengths &amp; Weaknesses</h3>
+                                        <p data-design-text-token="body-md"
+                                            class="font-body text-body-md text-cream-text text-pretty">
+                                            Strengths: Relaxed booth seating and aromatic filter coffee. Weaknesses:
+                                            Higher price point (₹300) and slower weekend table service.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="p-4 rounded-md bg-charcoal-canvas border border-subtle-border flex items-start gap-3">
+                                    <span class="material-symbols-outlined text-title-md text-muted-text shrink-0"
+                                        aria-hidden="true">info</span>
+                                    <p data-design-text-token="body-md"
+                                        class="font-body text-body-md text-muted-text text-pretty">
+                                        <strong class="text-cream-text font-normal">Evidence Limitations:</strong>
+                                        Insights are drawn from 14 usable reviews for Mane Thindi and 11 usable reviews
+                                        for Bengaluru Coffee House in the supplied Zomato dataset; neither restaurant
+                                        has recent post-renovation entries beyond the dataset snapshot.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Insufficient / Tied Guardrail Conclusion -->
+                            <div id="conclusion-insufficient" class="hidden flex flex-col gap-4">
+                                <div
+                                    class="p-4 rounded-md bg-amber-container text-on-amber-container border border-amber-accent flex items-start gap-3">
+                                    <span class="material-symbols-outlined text-title-lg text-amber-accent shrink-0"
+                                        aria-hidden="true">gavel</span>
+                                    <p data-design-text-token="title-md"
+                                        class="font-title text-title-md text-on-amber-container">
+                                        There is not enough reliable review evidence to declare a winner.
+                                    </p>
+                                </div>
+                                <p data-design-text-token="body-md"
+                                    class="font-body text-body-md text-muted-text text-pretty">
+                                    Bengaluru Coffee House (Jayanagar) has only 3 usable reviews in the supplied Zomato
+                                    dataset, which falls below the minimum 5-review evidence threshold required for a
+                                    reliable comparison.
+                                </p>
+                            </div>
+
+                            <footer
+                                class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-subtle-border">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-muted-text">Guardrail active: Winners are never
+                                    forced when evidence is tied or &lt; 5 reviews</span>
+                                <span data-design-text-token="mono-badge"
+                                    class="font-mono text-mono-badge text-amber-accent">ZOMATO_BENGALURU_V1</span>
+                            </footer>
+                        </article>
+                    </section>
+
+                </div>
+            </div>
+        </main>
+
+        <!-- 9. FOOTER -->
+        <footer class="border-t border-subtle-border bg-charcoal-canvas py-8">
+            <div
+                class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+                    CompareBite – AI-Powered Restaurant Comparison Assistant. Insights are generated exclusively from
+                    the supplied Zomato dataset.
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ABOUT DATASET MODAL -->
+    <div id="dataset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal-canvas/85"
+        role="dialog" aria-modal="true" aria-labelledby="dataset-modal-title">
+        <div
+            class="w-full max-w-lg bg-slate-surface border border-subtle-border rounded-lg p-6 flex flex-col gap-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-subtle-border">
+                <h2 id="dataset-modal-title" data-design-text-token="title-lg"
+                    class="font-title text-title-lg text-cream-text">About the Zomato Dataset</h2>
+                <button id="close-dataset-modal" data-component-id="button-icon" data-component-type="button"
+                    data-component-variant="icon" type="button" aria-label="Close dialog"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-elevated text-cream-text border border-subtle-border hover:border-amber-accent hover:text-amber-accent transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-cream-text text-pretty">
+                CompareBite grounds every comparison exclusively in structured restaurant metadata and customer review
+                records from the supplied Zomato Bengaluru dataset.
+            </p>
+            <ul class="flex flex-col gap-2 text-body-md text-muted-text list-disc pl-5">
+                <li>Metadata fields are displayed verbatim without external scraping.</li>
+                <li>A minimum of 5 usable reviews per restaurant is required before any winner can be suggested.</li>
+                <li>Verbatim review excerpts retain their original <span
+                        class="font-mono text-mono-badge text-amber-accent">review_id</span> and rating.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const stateTabs = document.querySelectorAll('.state-tab');
+            const loadingEl = document.getElementById('state-loading');
+            const ambiguousEl = document.getElementById('state-ambiguous');
+            const errorEl = document.getElementById('state-error');
+            const comparisonWrapper = document.getElementById('state-comparison-wrapper');
+
+            const insufficientBanner = document.getElementById('insufficient-evidence-banner');
+            const restBLowWarning = document.getElementById('rest-b-low-evidence-warning');
+            const restBReviewCount = document.getElementById('rest-b-review-count');
+            const restBRating = document.getElementById('rest-b-rating');
+            const restBVotes = document.getElementById('rest-b-votes');
+            const restBCost = document.getElementById('rest-b-cost');
+            const catAmbienceB = document.getElementById('cat-ambience-b');
+            const catServiceB = document.getElementById('cat-service-b');
+            const conclusionDefault = document.getElementById('conclusion-default');
+            const conclusionInsufficient = document.getElementById('conclusion-insufficient');
+
+            function setState(mode) {
+                stateTabs.forEach(btn => {
+                    const isActive = btn.getAttribute('data-state-btn') === mode;
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    if (isActive) {
+                        btn.className = 'state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-amber-accent text-on-amber-accent transition-colors duration-state-change';
+                    } else {
+                        btn.className = 'state-tab px-3 py-1.5 rounded-full text-label-sm font-label bg-slate-elevated text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change';
+                    }
+                });
+
+                loadingEl.classList.add('hidden');
+                ambiguousEl.classList.add('hidden');
+                errorEl.classList.add('hidden');
+                comparisonWrapper.classList.add('hidden');
+
+                if (mode === 'loading') {
+                    loadingEl.classList.remove('hidden');
+                } else if (mode === 'ambiguous') {
+                    ambiguousEl.classList.remove('hidden');
+                } else if (mode === 'error') {
+                    errorEl.classList.remove('hidden');
+                } else if (mode === 'insufficient') {
+                    comparisonWrapper.classList.remove('hidden');
+                    insufficientBanner.classList.remove('hidden');
+                    restBLowWarning.classList.remove('hidden');
+                    restBReviewCount.textContent = '3 usable reviews';
+                    restBRating.textContent = 'Not available';
+                    restBVotes.textContent = '18 votes';
+                    restBCost.textContent = 'Not available';
+                    catAmbienceB.textContent = 'Insufficient evidence';
+                    catServiceB.textContent = 'Insufficient evidence';
+                    conclusionDefault.classList.add('hidden');
+                    conclusionInsufficient.classList.remove('hidden');
+                } else {
+                    comparisonWrapper.classList.remove('hidden');
+                    insufficientBanner.classList.add('hidden');
+                    restBLowWarning.classList.add('hidden');
+                    restBReviewCount.textContent = '11 usable reviews';
+                    restBRating.textContent = '4.1 / 5';
+                    restBVotes.textContent = '412 votes';
+                    restBCost.textContent = '₹300';
+                    catAmbienceB.textContent = 'Classic wood-paneled seating with a calmer, nostalgic cafe atmosphere ideal for unhurried morning conversations.';
+                    catServiceB.textContent = 'Courteous table staff, but reviews mention slower coffee refills and order delays during peak Sunday breakfast.';
+                    conclusionDefault.classList.remove('hidden');
+                    conclusionInsufficient.classList.add('hidden');
+                }
+            }
+
+            stateTabs.forEach(btn => {
+                btn.addEventListener('click', () => setState(btn.getAttribute('data-state-btn')));
+            });
+
+            document.querySelectorAll('.disambiguate-option').forEach(card => {
+                card.addEventListener('click', () => setState('result'));
+            });
+
+            const retryBtn = document.getElementById('retry-comparison-btn');
+            if (retryBtn) retryBtn.addEventListener('click', () => setState('result'));
+
+            const queryInput = document.getElementById('comparison-query-input');
+            document.querySelectorAll('.prompt-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    queryInput.value = pill.getAttribute('data-prompt');
+                    setState('loading');
+                    setTimeout(() => setState('result'), 600);
+                });
+            });
+
+            const searchForm = document.getElementById('comparison-search-form');
+            if (searchForm) {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    setState('loading');
+                    setTimeout(() => setState('result'), 600);
+                });
+            }
+
+            const aspectBtns = document.querySelectorAll('.aspect-filter-btn');
+            const reviewCards = document.querySelectorAll('.review-card');
+            aspectBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const aspect = btn.getAttribute('data-aspect-filter');
+                    aspectBtns.forEach(b => {
+                        if (b === btn) {
+                            b.className = 'aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-amber-accent text-on-amber-accent transition-colors duration-state-change';
+                        } else {
+                            b.className = 'aspect-filter-btn px-3 py-1 rounded-full text-label-sm font-label bg-slate-surface text-muted-text border border-subtle-border hover:text-cream-text transition-colors duration-state-change';
+                        }
+                    });
+                    reviewCards.forEach(card => {
+                        if (aspect === 'All' || card.getAttribute('data-aspect') === aspect) {
+                            card.classList.remove('hidden');
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const datasetModal = document.getElementById('dataset-modal');
+            const openModalBtn = document.getElementById('open-dataset-modal');
+            const closeModalBtn = document.getElementById('close-dataset-modal');
+            if (openModalBtn && closeModalBtn && datasetModal) {
+                openModalBtn.addEventListener('click', () => datasetModal.classList.remove('hidden'));
+                closeModalBtn.addEventListener('click', () => datasetModal.classList.add('hidden'));
+                datasetModal.addEventListener('click', (e) => {
+                    if (e.target === datasetModal) datasetModal.classList.add('hidden');
+                });
+            }
+        })();
+    </script>
+
+
+    <script>
+        (function () {
+            const form = document.getElementById('comparison-search-form');
+            const input = document.getElementById('comparison-query-input');
+            const pills = document.querySelectorAll('.prompt-pill');
+            if (!form || !input) return;
+
+            let statusBanner = document.getElementById('cb-live-status');
+            if (!statusBanner) {
+                statusBanner = document.createElement('div');
+                statusBanner.id = 'cb-live-status';
+                statusBanner.className = 'hidden max-w-3xl mx-auto mt-4 p-4 rounded-lg border text-left font-body text-body-md';
+                form.parentElement.appendChild(statusBanner);
+            }
+
+            async function runComparison(question) {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const origText = submitBtn ? submitBtn.innerHTML : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="font-label text-label-lg">Comparing...</span>';
+                }
+                statusBanner.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-lg border border-outline-amber bg-slate-surface/95 text-cream-text text-left font-body text-body-md';
+                statusBanner.textContent = 'Retrieving customer reviews & generating evidence-grounded comparison...';
+
+                try {
+                    const resp = await fetch('/api/compare', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok || !data.ok) {
+                        statusBanner.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-lg border border-red-500/50 bg-slate-surface/95 text-red-300 text-left font-body text-body-md';
+                        statusBanner.textContent = data.error || 'Unable to complete comparison.';
+                        return;
+                    }
+                    statusBanner.className = 'max-w-3xl mx-auto mt-4 p-5 rounded-lg border border-outline-amber bg-slate-surface/95 text-cream-text text-left font-body text-body-md whitespace-pre-wrap';
+                    statusBanner.textContent = data.analysis;
+                } catch (err) {
+                    statusBanner.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-lg border border-red-500/50 bg-slate-surface/95 text-red-300 text-left font-body text-body-md';
+                    statusBanner.textContent = 'Network error while contacting CompareBite server.';
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = origText;
+                    }
+                }
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const q = input.value.trim();
+                if (!q) {
+                    statusBanner.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-lg border border-red-500/50 bg-slate-surface/95 text-red-300 text-left font-body text-body-md';
+                    statusBanner.textContent = 'Please enter a restaurant comparison question.';
+                    return;
+                }
+                runComparison(q);
+            });
+
+            pills.forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    const promptText = pill.getAttribute('data-prompt') || pill.textContent.trim();
+                    input.value = promptText;
+                    runComparison(promptText);
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>

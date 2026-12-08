@@ -1,0 +1,13 @@
+{
+  "dataset_source": "https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation",
+  "original_filename": "zomato.csv",
+  "total_rows_before": 51717,
+  "total_columns_before": 17,
+  "exact_duplicates_before": 0,
+  "missing_names_before": 0,
+  "total_rows_after": 12137,
+  "unique_restaurant_names": 8743,
+  "restaurants_with_reviews": 9834,
+  "restaurants_with_at_least_5_reviews": 4779,
+  "total_usable_reviews": 124774
+}

@@ -1,0 +1,11 @@
+CompareBite Phase 1 Cleaning Report
+===================================
+Source: https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation
+Rows before cleaning: 51717
+Exact duplicate rows before cleaning: 0
+Missing restaurant names before cleaning: 0
+Unique restaurant-location records after cleaning: 12137
+Unique restaurant names: 8743
+Restaurants with >= 1 usable review: 9834
+Restaurants with >= 5 usable reviews: 4779
+Total usable customer reviews extracted: 124774
